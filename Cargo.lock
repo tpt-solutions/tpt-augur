@@ -70,116 +70,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tpt-augur-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "tpt-augur-frontend",
- "tpt-augur-ir",
- "tpt-augur-mlir",
- "tpt-augur-pkg",
- "tpt-augur-runtime",
- "clap",
-]
-
-[[package]]
-name = "tpt-augur-frontend"
-version = "0.1.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "tpt-augur-ir"
-version = "0.1.0"
-dependencies = [
- "tpt-augur-frontend",
- "tpt-augur-std",
- "serde",
-]
-
-[[package]]
-name = "tpt-augur-keystone"
-version = "0.1.0"
-dependencies = [
- "tpt-augur-frontend",
- "tpt-augur-ir",
- "thiserror 1.0.69",
- "tokio",
- "tpt-sdk",
-]
-
-[[package]]
-name = "tpt-augur-locus"
-version = "0.1.0"
-dependencies = [
- "tpt-augur-frontend",
- "tpt-augur-ir",
- "tpt-augur-runtime",
- "locus-core",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "tpt-augur-lsp"
-version = "0.1.0"
-dependencies = [
- "tpt-augur-frontend",
- "tpt-augur-ir",
- "tpt-augur-mlir",
- "serde_json",
-]
-
-[[package]]
-name = "tpt-augur-mlir"
-version = "0.1.0"
-dependencies = [
- "tpt-augur-frontend",
- "tpt-augur-ir",
- "serde",
-]
-
-[[package]]
-name = "tpt-augur-pkg"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "toml",
-]
-
-[[package]]
-name = "tpt-augur-runtime"
-version = "0.1.0"
-dependencies = [
- "tpt-augur-frontend",
- "tpt-augur-ir",
- "tpt-augur-std",
- "rand",
-]
-
-[[package]]
-name = "tpt-augur-std"
-version = "0.1.0"
-dependencies = [
- "rand",
- "serde",
-]
-
-[[package]]
-name = "tpt-augur-tpt"
-version = "0.1.0"
-dependencies = [
- "tpt-augur-frontend",
- "tpt-augur-ir",
- "tpt-augur-mlir",
- "tpt-augur-runtime",
- "serde",
- "thiserror 1.0.69",
-]
-
-[[package]]
 name = "bitflags"
 version = "2.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -374,17 +264,6 @@ dependencies = [
 [[package]]
 name = "locus-core"
 version = "0.1.0"
-dependencies = [
- "anyhow",
- "async-trait",
- "rand",
- "serde",
- "serde_json",
- "thiserror 2.0.18",
- "tokio",
- "tracing",
- "uuid",
-]
 
 [[package]]
 name = "memchr"
@@ -739,14 +618,133 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d99f8c9a7727884afe522e9bd5edbfc91a3312b36a77b5fb8926e4c31a41801"
 
 [[package]]
-name = "tpt-sdk"
+name = "tpt-augur-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "bytes",
+ "clap",
+ "tpt-augur-frontend",
+ "tpt-augur-ir",
+ "tpt-augur-mlir",
+ "tpt-augur-pkg",
+ "tpt-augur-runtime",
+]
+
+[[package]]
+name = "tpt-augur-frontend"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "tpt-augur-ir"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tpt-augur-frontend",
+ "tpt-augur-std",
+]
+
+[[package]]
+name = "tpt-augur-keystone"
+version = "0.1.0"
+dependencies = [
  "thiserror 1.0.69",
  "tokio",
+ "tpt-augur-frontend",
+ "tpt-augur-ir",
+ "tpt-sdk",
 ]
+
+[[package]]
+name = "tpt-augur-locus"
+version = "0.1.0"
+dependencies = [
+ "thiserror 1.0.69",
+ "tpt-augur-frontend",
+ "tpt-augur-ir",
+ "tpt-augur-runtime",
+ "tpt-locus-core",
+]
+
+[[package]]
+name = "tpt-augur-lsp"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tpt-augur-frontend",
+ "tpt-augur-ir",
+ "tpt-augur-mlir",
+]
+
+[[package]]
+name = "tpt-augur-mlir"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tpt-augur-frontend",
+ "tpt-augur-ir",
+]
+
+[[package]]
+name = "tpt-augur-pkg"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "toml",
+]
+
+[[package]]
+name = "tpt-augur-runtime"
+version = "0.1.0"
+dependencies = [
+ "rand",
+ "tpt-augur-frontend",
+ "tpt-augur-ir",
+ "tpt-augur-std",
+]
+
+[[package]]
+name = "tpt-augur-std"
+version = "0.1.0"
+dependencies = [
+ "rand",
+ "serde",
+]
+
+[[package]]
+name = "tpt-augur-tpt"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror 1.0.69",
+ "tpt-augur-frontend",
+ "tpt-augur-ir",
+ "tpt-augur-mlir",
+ "tpt-augur-runtime",
+]
+
+[[package]]
+name = "tpt-locus-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "rand",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "tpt-sdk"
+version = "0.1.0"
 
 [[package]]
 name = "tracing"

@@ -23,7 +23,7 @@ use tpt_augur_runtime::{InferOptions, InferenceResult};
 /// A candidate Locus agent strategy to be scored.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Strategy {
-    /// Stable strategy identifier (e.g. an [`locus_core::agent::AgentId`]).
+    /// Stable strategy identifier (e.g. an [`tpt_locus_core::agent::AgentId`]).
     pub id: String,
     /// Human-readable label for tooling/telemetry.
     pub label: String,
@@ -197,7 +197,7 @@ impl LocusAugurBridge {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use locus_core::agent::{AgentInfo, AgentRegistry, AgentState};
+    use tpt_locus_core::agent::{AgentInfo, AgentRegistry, AgentState};
     use std::collections::HashSet;
 
     #[test]
