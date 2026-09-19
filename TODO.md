@@ -185,3 +185,96 @@ in this workspace, the corresponding items remain unchecked.
       <!-- verify: docs/API.md -->
 - [x] v1.0.0 release checklist (mirrors `tpt-gpu/RELEASE_CHECKLIST.md`)
       <!-- verify: RELEASE_CHECKLIST.md -->
+
+## Probabilistic Reasoning & Intelligence Backends
+
+### Core Architecture
+- [ ] Define a backend-independent probabilistic inference architecture.
+- [ ] Define `InferenceBackend` abstraction.
+- [ ] Define `DecisionBackend` abstraction.
+- [ ] Define backend capability discovery.
+- [ ] Define backend-independent request types.
+- [ ] Define backend-independent response types.
+- [ ] Integrate Axiom as the canonical representation of probabilistic results.
+- [ ] Ensure Augur never depends on a specific model provider or AI vendor.
+
+### Probabilistic Inference
+- [ ] Complete probabilistic programming frontend.
+- [ ] Complete typed probabilistic IR.
+- [ ] Implement model construction and transformation.
+- [ ] Implement HMC.
+- [ ] Implement MCMC.
+- [ ] Implement variational inference.
+- [ ] Implement particle-based inference.
+- [ ] Implement sampling infrastructure.
+- [ ] Implement Bayesian inference primitives.
+- [ ] Implement posterior prediction.
+- [ ] Implement uncertainty propagation.
+- [ ] Implement model diagnostics and convergence information.
+
+### Structured AI Decisions
+- [ ] Implement binary probabilistic decisions.
+- [ ] Implement categorical choices.
+- [ ] Implement ranking and selection.
+- [ ] Implement numerical scoring.
+- [ ] Implement multi-label decisions.
+- [ ] Implement confidence-aware decisions.
+- [ ] Implement abstention and escalation.
+- [ ] Implement decision composition.
+- [ ] Implement hierarchical decision graphs.
+- [ ] Implement deterministic policies over probabilistic outputs.
+- [ ] Support decomposition of complex decisions into smaller typed probabilistic questions.
+
+### Backend Architecture
+- [ ] Implement reference/mock backend.
+- [ ] Implement native Augur statistical backend.
+- [ ] Implement local neural/model inference backend.
+- [ ] Implement remote model backend.
+- [ ] Implement external probabilistic-service backend.
+- [ ] Implement experimental System-One/Jev-compatible backend.
+- [ ] Design adapter architecture for future TPT intelligence engines.
+- [ ] Ensure backends can be selected at runtime.
+- [ ] Allow applications to select backends based on capability, latency, cost, accuracy and availability.
+- [ ] Define fallback and cascading backend strategies.
+
+### Backend Conformance
+- [ ] Create backend conformance test suite.
+- [ ] Verify output type correctness.
+- [ ] Verify probability normalisation.
+- [ ] Verify confidence semantics.
+- [ ] Verify deterministic edge cases.
+- [ ] Verify abstention behaviour.
+- [ ] Verify malformed-output handling.
+- [ ] Verify reproducibility where supported.
+- [ ] Verify backend capability declarations.
+- [ ] Benchmark equivalent decisions across all backends.
+
+### Intelligence Orchestration
+- [ ] Support combining multiple probabilistic sources.
+- [ ] Support model ensembles.
+- [ ] Support Bayesian combination of independent evidence.
+- [ ] Support confidence-aware backend selection.
+- [ ] Support cheap-model → expensive-model escalation.
+- [ ] Support deterministic verification after probabilistic inference.
+- [ ] Support human-in-the-loop escalation.
+- [ ] Support caching of reusable probabilistic results.
+- [ ] Support batch inference and parallel independent decisions.
+- [ ] Support streaming decisions where appropriate.
+
+### Performance
+- [ ] Design zero-copy data paths where practical.
+- [ ] Support batch decision evaluation.
+- [ ] Support parallel independent inference.
+- [ ] Minimise allocation in inference hot paths.
+- [ ] Benchmark CPU, GPU and remote execution.
+- [ ] Benchmark latency, throughput and memory usage.
+- [ ] Measure calibration as well as raw accuracy.
+- [ ] Establish reproducible performance benchmarks.
+
+### Interoperability
+- [ ] Integrate with Axiom types.
+- [ ] Integrate with TPT inference runtimes.
+- [ ] Integrate with the future TPT intelligence/decision primitive.
+- [ ] Provide stable Rust APIs.
+- [ ] Provide serialisation/deserialisation for models, requests and results.
+- [ ] Document how applications can add custom backends.
