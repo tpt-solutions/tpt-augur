@@ -10,11 +10,13 @@ pub mod engine;
 pub mod hmc;
 pub mod mh;
 pub mod pf;
+pub mod session;
 pub mod trace;
 pub mod transforms;
 pub mod vi;
 
 pub use engine::{select_engine, Engine, InferOptions};
+pub use session::{residual_of, Residual, Session, SessionError};
 pub use trace::{summarize, InferenceResult, ParamSummary, Trace};
 
 use tpt_augur_ir::Model;

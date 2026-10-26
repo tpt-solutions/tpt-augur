@@ -21,3 +21,5 @@ loosely based on [Keep a Changelog](https://keepachangelog.com/).
 - `Augur.toml` package manifest format and parser.
 - Worked examples: Beta–Binomial, Normal–Normal, Bayesian regression, AR(1).
 - CI (build + test + clippy + fmt + TODO-drift guard) and project docs.
+- Evidence sessions (`Session`): `observe` appends validated evidence and `infer` re-runs
+  deterministically. `Residual` and `residual_of` report posterior spread and convergence.

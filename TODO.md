@@ -274,6 +274,8 @@ in this workspace, the corresponding items remain unchecked.
 ### Interoperability
 - [ ] Integrate with Axiom types.
 - [ ] Integrate with TPT inference runtimes.
+- [x] Evidence sessions for Thought: observe adds validated evidence, infer re-runs deterministically <!-- verify: runtime/tpt-augur-runtime/src/session.rs::Session -->
+- [x] Residual uncertainty per posterior (sd, 95% width, relative, convergence) <!-- verify: runtime/tpt-augur-runtime/src/session.rs::residual_of -->
 - [ ] Integrate with the future TPT intelligence/decision primitive.
 - [ ] Provide stable Rust APIs.
 - [ ] Provide serialisation/deserialisation for models, requests and results.

@@ -42,6 +42,11 @@ crate; import the crates directly.
 | `InferenceResult { engine, param_names, summaries, num_samples, num_chains }` | `mean_of(name) -> Option<f64>`. |
 | `ParamSummary { name, mean, sd, q2_5, q50, q97_5, rhat, ess }` | Posterior quantiles, Gelman–Rubin `rhat`, effective sample size. |
 | `common::eval_deterministic(model: &Model) -> Env` | Deterministic-fallback: evaluate a model with no priors/observations, without sampling. |
+| `Session::new(model_source, opts) -> Result<Session, SessionError>` | A model plus fixed options. The source must parse and lower. |
+| `Session::observe(statement) -> Result<(), SessionError>` | Appends an `observe` statement after checking the extended model parses and lowers. A rejected statement leaves the session unchanged. |
+| `Session::infer() -> InferenceResult` | Runs the whole model with all accepted evidence. Seeds are fixed, so the same evidence gives the same posterior. |
+| `Residual { sd, interval95_width, relative, converged }` | `relative` is `sd / abs(mean)`, or `None` at mean zero. `converged` means R-hat ≤ `RHAT_LIMIT` (1.1) and ESS ≥ `MIN_ESS` (100). |
+| `residual_of(summary: &ParamSummary) -> Residual` | Residual uncertainty of one posterior summary. |
 
 Engines (each `run_all(model, opts) -> Trace`): `hmc`, `vi`, `pf`, `mh`.
 
