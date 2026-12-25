@@ -302,6 +302,9 @@ for it and it carries a `verify` marker, like the rest of this file.
       inside an `if` branch that is not taken keeps its value from the previous call, so results
       depend on earlier samples. Either scope branch-local lets, or restore `env.clear()` and keep
       the allocation saving another way.
+- [ ] Fix variational inference output. On `examples/beta_binomial.augur` (exact posterior
+      Beta(8, 4): mean 0.667, sd 0.131), `augur run -e vi` reports mean 0.696 with sd 0.000 and
+      r_hat NaN. VI should report a spread, or the output should say it is a point estimate.
 - [ ] Make the type checker reject reads of names defined only inside an `if` branch. Today
       `if mu > 0 { let x = 5 }` followed by `let y = mu + x` passes `augur check`.
 - [ ] Clear the warnings from `cargo check --workspace`: unused `tpt-locus-core` dependency in
