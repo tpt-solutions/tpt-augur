@@ -16,3 +16,4 @@ tpt-augur-mlir = { workspace = true }
 tpt-augur-runtime = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 thiserror = { workspace = true }
+libloading = "0.8"

@@ -18,6 +18,8 @@
 //! (`tptc-rs::compile`) consumes the emitted module directly. Until then this
 //! crate owns the interface contract and validates the module structurally.
 
+pub mod gpu;
+
 use std::str::FromStr;
 use std::time::Instant;
 
