@@ -16,5 +16,7 @@ Backend-independent probabilistic inference and structured decisions for Augur.
 
 See [`docs/backends.md`](../../docs/backends.md) for how to add a backend.
 
-The crate names no model provider or AI vendor. Its only dependencies are Augur's runtime and
-general-purpose serialisation and error crates.
+The crate names no model provider or AI vendor. Its dependencies are Augur's runtime,
+general-purpose serialisation and error crates, and `tpt-axiom-core` from the
+sibling [tpt-axiom](https://github.com/tpt-solutions/tpt-axiom) repository, which must be
+checked out at `../tpt-axiom` next to this repository.

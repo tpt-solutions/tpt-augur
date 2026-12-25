@@ -22,7 +22,9 @@ and CLI for Augur. The language core builds with a plain Rust toolchain, and no
 `tpt-gpu` checkout is needed to use the language or run inference on CPU. Three
 crates also depend on sibling repositories; see [Sibling checkouts](#sibling-checkouts).
 Hardware offload and TPT-ecosystem integrations are tracked in
-[TODO.md](TODO.md) and the [design spec](spec.txt).
+[TODO.md](TODO.md) and the [design spec](spec.txt). Throughput figures,
+including the NVIDIA Metropolis–Hastings benchmark, are in
+[BENCHMARKS.md](BENCHMARKS.md).
 
 ## Features
 
@@ -41,6 +43,13 @@ Hardware offload and TPT-ecosystem integrations are tracked in
   mismatches, and degenerate distribution parameters are caught up front.
 - **Mixed deterministic / probabilistic control flow**: standard `if/else`
   gates observations and priors safely alongside stochastic logic.
+- **Evidence sessions**: a `Session` accepts `observe` evidence incrementally,
+  re-runs inference deterministically, and reports posterior spread and
+  convergence through `Residual`.
+- **Editor support**: a Language Server (`tpt-augur-lsp`) with diagnostics,
+  hover documentation and an inference-graph request, plus a VS Code extension
+  in [`editors/vscode`](editors/vscode) and Neovim setup in
+  [`docs/neovim.md`](docs/neovim.md).
 
 ## Quickstart
 
@@ -101,15 +110,17 @@ the standard deviation, not the variance.
 | `compiler/tpt-augur-frontend` | Lexer, AST, error-tolerant parser, formatter. |
 | `compiler/tpt-augur-ir` | Typed IR: lowering, type-checking, uncertainty propagation. |
 | `compiler/tpt-augur-mlir` | Probabilistic MLIR-style dialect, passes, and TPTIR codegen. |
-| `compiler/tpt-augur-lsp` | Language server (diagnostics, inference-graph request). |
-| `runtime/tpt-augur-runtime` | Inference engines (HMC, VI, PF, MH) and posterior summaries. |
+| `compiler/tpt-augur-lsp` | Language server (diagnostics, hover, inference-graph request). |
+| `runtime/tpt-augur-runtime` | Inference engines (HMC, VI, PF, MH), evidence sessions, and posterior summaries. |
 | `stdlib/tpt-augur-std` | Concrete distributions with log-densities and samplers. |
 | `pkg/tpt-augur-pkg` | Augur package manifest format (`Augur.toml`). |
 | `tools/tpt-augur-cli` | The `augur` command-line interface. |
 | `intelligence/tpt-augur-intel` | Backend-independent inference and decision API. Needs a sibling checkout. |
-| `integration/tpt-augur-tpt` | Hand-off to `tpt-gpu` (TPTIR validation) and the NVIDIA kernel. |
+| `integration/tpt-augur-tpt` | Hand-off to `tpt-gpu` (TPTIR validation), the NVIDIA kernel, and throughput benchmarks. |
 | `integration/tpt-augur-keystone` | Keystone DB bridge. Needs a sibling checkout. |
 | `integration/tpt-augur-locus` | Locus bridge. Needs a sibling checkout. |
+| `stubs/locus-core`, `stubs/tpt-sdk` | Stand-in crates named after the sibling repositories' `locus-core` and `tpt-sdk`. |
+| `editors/vscode` | VS Code extension (syntax, diagnostics, inference graph). Not a Cargo crate. |
 
 ## Sibling checkouts
 

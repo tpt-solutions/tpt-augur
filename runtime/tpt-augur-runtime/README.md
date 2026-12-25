@@ -15,6 +15,11 @@ let lr = lower(&r.program);
 let result = run(&lr.model, &InferOptions::default());
 ```
 
+Engines can be selected automatically from model topology or forced with an
+explicit override. The `Session` type accepts `observe` evidence incrementally,
+re-runs inference deterministically, and `residual_of` reports posterior spread
+and convergence.
+
 Part of the Augur workspace — see the
 [main repository](https://github.com/tpt-solutions/tpt-augur) for the language
 overview, examples, and other crates (`tpt-augur-frontend`, `tpt-augur-ir`,

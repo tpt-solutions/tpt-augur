@@ -16,14 +16,14 @@ probabilistic programming language.
 
 ## Building the language server
 
-The extension talks to the `tpt-tpt-augur-lsp` binary, which is built from this repo:
+The extension talks to the `tpt-augur-lsp` binary, which is built from this repo:
 
 ```sh
-cargo build -p tpt-tpt-augur-lsp
+cargo build -p tpt-augur-lsp
 ```
 
-Make sure `tpt-tpt-augur-lsp` is on your `PATH`, or set the `augur.lspPath` setting to
-its absolute path.
+Make sure `tpt-augur-lsp` is on your `PATH`, or set the `augur.lspPath` setting to
+its absolute path. The setting defaults to `tpt-augur-lsp`.
 
 ## Developing the extension
 

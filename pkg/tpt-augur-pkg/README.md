@@ -16,6 +16,9 @@ version = "0.1.0"
 "#).unwrap();
 ```
 
+The `augur publish` and `augur install` commands use this crate to exchange
+packages with the local registry.
+
 Part of the Augur workspace — see the
 [main repository](https://github.com/tpt-solutions/tpt-augur) for the language
 overview and other crates (`tpt-augur-frontend`, `tpt-augur-ir`, `tpt-augur-cli`).
