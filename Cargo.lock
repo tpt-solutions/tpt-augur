@@ -70,6 +70,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "autocfg"
+version = "1.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
+
+[[package]]
 name = "bitflags"
 version = "2.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -253,6 +259,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68ab91017fe16c622486840e4c83c9a37afeff978bd239b5293d61ece587de66"
 
 [[package]]
+name = "libloading"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+dependencies = [
+ "cfg-if",
+ "windows-link",
+]
+
+[[package]]
 name = "lock_api"
 version = "0.4.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -280,6 +296,15 @@ dependencies = [
  "libc",
  "wasi",
  "windows-sys",
+]
+
+[[package]]
+name = "num-traits"
+version = "0.2.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+dependencies = [
+ "autocfg",
 ]
 
 [[package]]
@@ -638,6 +663,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "tpt-augur-intel"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tpt-augur-runtime",
+ "tpt-axiom-core",
+]
+
+[[package]]
 name = "tpt-augur-ir"
 version = "0.1.0"
 dependencies = [
@@ -654,7 +690,7 @@ dependencies = [
  "tokio",
  "tpt-augur-frontend",
  "tpt-augur-ir",
- "tpt-sdk",
+ "tpt-keystone-sdk",
 ]
 
 [[package]]
@@ -719,12 +755,30 @@ dependencies = [
 name = "tpt-augur-tpt"
 version = "0.1.0"
 dependencies = [
+ "libloading",
  "serde",
  "thiserror 1.0.69",
  "tpt-augur-frontend",
  "tpt-augur-ir",
  "tpt-augur-mlir",
  "tpt-augur-runtime",
+]
+
+[[package]]
+name = "tpt-axiom-core"
+version = "0.1.0"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
+name = "tpt-keystone-sdk"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "thiserror 1.0.69",
+ "tokio",
 ]
 
 [[package]]
