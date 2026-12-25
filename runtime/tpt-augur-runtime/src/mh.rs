@@ -13,8 +13,11 @@ use crate::trace::Trace;
 pub fn run(model: &Model, opts: &InferOptions, chain_idx: usize, out: &mut Vec<Vec<f64>>) {
     let mut rng = seeded_rng(opts.seed ^ (chain_idx as u64).wrapping_mul(0x85EBCA6B));
     let mut values = initial_point(model, chain_idx, opts.seed);
+    // One environment and one proposal buffer for the whole run. Reusing them keeps the per-iteration
+    // work free of heap allocation, apart from the kept samples themselves.
     let mut env = Env::new();
     let mut lp = log_joint(model, &values, &mut env);
+    let mut proposal = values.clone();
 
     let scale: Vec<f64> = values
         .iter()
@@ -23,18 +26,15 @@ pub fn run(model: &Model, opts: &InferOptions, chain_idx: usize, out: &mut Vec<V
     let total = opts.num_warmup + opts.num_samples;
 
     for it in 0..total {
-        let mut proposal = values.clone();
-        for k in 0..proposal.len() {
+        for k in 0..values.len() {
             let z: f64 = tpt_augur_std::std_normal(&mut rng);
-            proposal[k] += scale[k] * z;
+            proposal[k] = values[k] + scale[k] * z;
         }
-        let lp_prop = {
-            let mut e = Env::new();
-            log_joint(model, &proposal, &mut e)
-        };
+        let lp_prop = log_joint(model, &proposal, &mut env);
         let accept = lp_prop - lp;
         if accept >= 0.0 || rng.gen::<f64>().ln() < accept {
-            values = proposal;
+            // Swap rather than move: `proposal` is rewritten in full on the next iteration.
+            std::mem::swap(&mut values, &mut proposal);
             lp = lp_prop;
         }
         if it >= opts.num_warmup {

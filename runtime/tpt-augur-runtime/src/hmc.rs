@@ -14,6 +14,57 @@ use crate::engine::InferOptions;
 use crate::trace::Trace;
 use crate::transforms::{transform_for, Transform};
 
+/// Unconstrained log-density `logp(theta(w)) + log|dtheta/dw|`. Writes the constrained point into
+/// `theta` and reuses `env`, so the caller controls all allocation.
+fn unconstrained_lp(
+    model: &Model,
+    transforms: &[Transform],
+    w: &[f64],
+    theta: &mut [f64],
+    env: &mut Env,
+) -> f64 {
+    for (k, t) in transforms.iter().enumerate() {
+        theta[k] = t.forward(w[k]).0;
+    }
+    let lp = log_joint(model, theta, env);
+    let log_jac_sum: f64 = transforms
+        .iter()
+        .zip(w)
+        .map(|(t, wk)| t.forward(*wk).1)
+        .sum();
+    lp + log_jac_sum
+}
+
+/// Central finite-difference gradient of the unconstrained log-density, written into `g`.
+///
+/// The position is perturbed in place in `wbuf` and restored, so no buffer is allocated per call.
+fn gradient(
+    model: &Model,
+    transforms: &[Transform],
+    w: &[f64],
+    g: &mut [f64],
+    scratch: &mut Scratch,
+) {
+    let h = 1e-4;
+    scratch.wbuf.copy_from_slice(w);
+    for k in 0..w.len() {
+        let orig = w[k];
+        scratch.wbuf[k] = orig + h;
+        let lp = unconstrained_lp(model, transforms, &scratch.wbuf, &mut scratch.theta, &mut scratch.env);
+        scratch.wbuf[k] = orig - h;
+        let lm = unconstrained_lp(model, transforms, &scratch.wbuf, &mut scratch.theta, &mut scratch.env);
+        scratch.wbuf[k] = orig;
+        g[k] = (lp - lm) / (2.0 * h);
+    }
+}
+
+/// Buffers reused across every leapfrog step and iteration of one chain.
+struct Scratch {
+    theta: Vec<f64>,
+    env: Env,
+    wbuf: Vec<f64>,
+}
+
 pub fn run(model: &Model, opts: &InferOptions, chain_idx: usize, out: &mut Vec<Vec<f64>>) {
     let d = model.prior_order.len();
     let mut rng = seeded_rng(opts.seed ^ (chain_idx as u64).wrapping_mul(0xC2B2AE35));
@@ -31,50 +82,32 @@ pub fn run(model: &Model, opts: &InferOptions, chain_idx: usize, out: &mut Vec<V
         .map(|(t, x)| t.inverse(*x))
         .collect();
 
-    // Unconstrained log-density: logp(theta) + log|dtheta/dw|.
-    let unconstrained_lp = |w: &[f64]| -> (f64, Vec<f64>) {
-        let mut theta = vec![0.0; d];
-        for k in 0..d {
-            let (th, _log_jac, _dlj) = transforms[k].forward(w[k]);
-            theta[k] = th;
-        }
-        let mut env = Env::new();
-        let lp = log_joint(model, &theta, &mut env);
-        let log_jac_sum: f64 = (0..d).map(|k| transforms[k].forward(w[k]).1).sum();
-        (lp + log_jac_sum, theta)
+    let mut scratch = Scratch {
+        theta: vec![0.0; d],
+        env: Env::new(),
+        wbuf: vec![0.0; d],
     };
+    // Proposal-side buffers, reused every iteration.
+    let mut w_prop = w.clone();
+    let mut p0 = vec![0.0; d];
+    let mut p = vec![0.0; d];
+    let mut g = vec![0.0; d];
 
-    let mut lp_w = unconstrained_lp(&w).0;
+    let mut lp_w = unconstrained_lp(model, &transforms, &w, &mut scratch.theta, &mut scratch.env);
     let total = opts.num_warmup + opts.num_samples;
 
-    // Central finite-difference gradient of the unconstrained log-density.
-    let grad = |w: &[f64]| -> Vec<f64> {
-        let h = 1e-4;
-        let mut g = vec![0.0; d];
-        for k in 0..d {
-            let mut wp = w.to_vec();
-            let mut wm = w.to_vec();
-            wp[k] += h;
-            wm[k] -= h;
-            let lp = unconstrained_lp(&wp).0;
-            let lm = unconstrained_lp(&wm).0;
-            g[k] = (lp - lm) / (2.0 * h);
+    for it in 0..total {
+        for pk in p0.iter_mut() {
+            *pk = tpt_augur_std::std_normal(&mut rng);
         }
-        g
-    };
-
-    for _it in 0..total {
-        let p0: Vec<f64> = (0..d)
-            .map(|_| tpt_augur_std::std_normal(&mut rng))
-            .collect();
-        let mut w_prop = w.clone();
-        let mut p = p0.clone();
+        w_prop.copy_from_slice(&w);
+        p.copy_from_slice(&p0);
         // Symmetric position leapfrog (q-half, p-full, q-half).
         for _ in 0..l {
             for k in 0..d {
                 w_prop[k] += 0.5 * eps * p[k];
             }
-            let g = grad(&w_prop);
+            gradient(model, &transforms, &w_prop, &mut g, &mut scratch);
             for k in 0..d {
                 p[k] += eps * g[k];
             }
@@ -82,16 +115,20 @@ pub fn run(model: &Model, opts: &InferOptions, chain_idx: usize, out: &mut Vec<V
                 w_prop[k] += 0.5 * eps * p[k];
             }
         }
-        let lp_prop = unconstrained_lp(&w_prop).0;
+        let lp_prop = unconstrained_lp(model, &transforms, &w_prop, &mut scratch.theta, &mut scratch.env);
         let kinetic0: f64 = p0.iter().map(|x| 0.5 * x * x).sum();
         let kinetic1: f64 = p.iter().map(|x| 0.5 * x * x).sum();
         let accept = (lp_prop - lp_w) + (kinetic0 - kinetic1);
         if accept >= 0.0 || rng.gen::<f64>().ln() < accept {
-            w = w_prop;
+            std::mem::swap(&mut w, &mut w_prop);
             lp_w = lp_prop;
         }
-        if _it >= opts.num_warmup {
-            let theta: Vec<f64> = (0..d).map(|k| transforms[k].forward(w[k]).0).collect();
+        if it >= opts.num_warmup {
+            let theta: Vec<f64> = transforms
+                .iter()
+                .zip(&w)
+                .map(|(t, wk)| t.forward(*wk).0)
+                .collect();
             out.push(theta);
         }
     }
