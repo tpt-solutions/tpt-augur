@@ -14,7 +14,8 @@ use tpt_augur_keystone::{
 #[ignore = "requires a running TPT Keystone instance at 127.0.0.1:5432"]
 async fn live_prior_update_end_to_end() {
     // Override with AUGUR_KEYSTONE_ADDR when the node's Postgres-wire listener is not on 5432.
-    let addr = std::env::var("AUGUR_KEYSTONE_ADDR").unwrap_or_else(|_| "127.0.0.1:5432".to_string());
+    let addr =
+        std::env::var("AUGUR_KEYSTONE_ADDR").unwrap_or_else(|_| "127.0.0.1:5432".to_string());
     let mut real = RealKeystone::connect(&addr)
         .await
         .expect("connect to keystone");

@@ -197,8 +197,8 @@ impl LocusAugurBridge {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tpt_locus_core::agent::{AgentInfo, AgentRegistry, AgentState};
     use std::collections::HashSet;
+    use tpt_locus_core::agent::{AgentInfo, AgentRegistry, AgentState};
 
     #[test]
     fn logistic_bounds() {

@@ -50,9 +50,21 @@ fn gradient(
     for k in 0..w.len() {
         let orig = w[k];
         scratch.wbuf[k] = orig + h;
-        let lp = unconstrained_lp(model, transforms, &scratch.wbuf, &mut scratch.theta, &mut scratch.env);
+        let lp = unconstrained_lp(
+            model,
+            transforms,
+            &scratch.wbuf,
+            &mut scratch.theta,
+            &mut scratch.env,
+        );
         scratch.wbuf[k] = orig - h;
-        let lm = unconstrained_lp(model, transforms, &scratch.wbuf, &mut scratch.theta, &mut scratch.env);
+        let lm = unconstrained_lp(
+            model,
+            transforms,
+            &scratch.wbuf,
+            &mut scratch.theta,
+            &mut scratch.env,
+        );
         scratch.wbuf[k] = orig;
         g[k] = (lp - lm) / (2.0 * h);
     }
@@ -115,7 +127,13 @@ pub fn run(model: &Model, opts: &InferOptions, chain_idx: usize, out: &mut Vec<V
                 w_prop[k] += 0.5 * eps * p[k];
             }
         }
-        let lp_prop = unconstrained_lp(model, &transforms, &w_prop, &mut scratch.theta, &mut scratch.env);
+        let lp_prop = unconstrained_lp(
+            model,
+            &transforms,
+            &w_prop,
+            &mut scratch.theta,
+            &mut scratch.env,
+        );
         let kinetic0: f64 = p0.iter().map(|x| 0.5 * x * x).sum();
         let kinetic1: f64 = p.iter().map(|x| 0.5 * x * x).sum();
         let accept = (lp_prop - lp_w) + (kinetic0 - kinetic1);
