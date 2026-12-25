@@ -9,6 +9,7 @@ members = [
     "integration/tpt-augur-tpt",
     "integration/tpt-augur-locus",
     "integration/tpt-augur-keystone",
+    "intelligence/tpt-augur-intel",
     "tools/tpt-augur-cli",
     "compiler/tpt-augur-lsp",
     "stubs/locus-core",

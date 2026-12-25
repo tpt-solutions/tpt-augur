@@ -1,0 +1,17 @@
+[package]
+name = "tpt-augur-intel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Backend-independent probabilistic inference and structured decisions for Augur"
+repository.workspace = true
+readme = "README.md"
+keywords = ["probabilistic", "decision", "inference", "uncertainty"]
+categories = ["science"]
+
+[dependencies]
+tpt-augur-runtime = { workspace = true }
+tpt-axiom-core = { path = "../../../tpt-axiom/crates/tpt-axiom-core" }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
