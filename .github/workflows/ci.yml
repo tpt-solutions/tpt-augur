@@ -29,6 +29,11 @@ jobs:
         with:
           repository: tpt-solutions/tpt-keystone-db
           path: tpt-keystone-db
+      - name: Checkout tpt-axiom (sibling dependency)
+        uses: actions/checkout@v4
+        with:
+          repository: tpt-solutions/tpt-axiom
+          path: tpt-axiom
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
