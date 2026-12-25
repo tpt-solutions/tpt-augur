@@ -290,7 +290,7 @@ fn uniform_logp_and_sample_in_range() {
     let mut rng = seeded_rng(5);
     for _ in 0..1000 {
         let x = d.sample(&mut rng);
-        assert!(x >= -1.0 && x <= 3.0);
+        assert!((-1.0..=3.0).contains(&x));
     }
 }
 
@@ -337,7 +337,7 @@ fn binomial_sample_within_bounds() {
     let d = Dist::Binomial { n: 10.0, p: 0.5 };
     for _ in 0..500 {
         let x = d.sample(&mut rng);
-        assert!(x >= 0.0 && x <= 10.0);
+        assert!((0.0..=10.0).contains(&x));
     }
 }
 
