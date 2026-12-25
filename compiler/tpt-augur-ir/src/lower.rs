@@ -296,7 +296,20 @@ pub fn eval(expr: &Expr, env: &Env) -> f64 {
 pub fn instantiate_dist(expr: &Expr, env: &Env) -> Option<Dist> {
     match expr {
         Expr::Call { name, args, .. } => {
-            let v: Vec<f64> = args.iter().map(|a| eval(a, env)).collect();
+            // Distributions take a handful of arguments; evaluate them into a stack buffer so the
+            // hot path does not allocate. Longer argument lists fall back to a Vec.
+            const INLINE: usize = 4;
+            let mut inline = [0.0f64; INLINE];
+            let heap: Vec<f64>;
+            let v: &[f64] = if args.len() <= INLINE {
+                for (slot, a) in inline.iter_mut().zip(args.iter()) {
+                    *slot = eval(a, env);
+                }
+                &inline[..args.len()]
+            } else {
+                heap = args.iter().map(|a| eval(a, env)).collect();
+                &heap
+            };
             match name.as_str() {
                 "Normal" if v.len() == 2 => Some(Dist::Normal {
                     mu: v[0],
@@ -327,9 +340,16 @@ pub fn instantiate_dist(expr: &Expr, env: &Env) -> Option<Dist> {
 /// evaluated against the current sample, so deterministic transforms and
 /// conditioning statements all see consistent, uncertainty-bearing values.
 pub fn log_joint(model: &Model, values: &[f64], env: &mut Env) -> f64 {
-    env.clear();
+    // Overwrite existing slots instead of clearing: every prior and every `let` is assigned again
+    // on each call, before anything reads it, so stale values are never observed. Reusing the keys
+    // avoids re-allocating the name strings on every evaluation.
     for (name, v) in model.prior_order.iter().zip(values.iter()) {
-        env.insert(name.clone(), *v);
+        match env.get_mut(name) {
+            Some(slot) => *slot = *v,
+            None => {
+                env.insert(name.clone(), *v);
+            }
+        }
     }
     let mut lp = 0.0;
     log_joint_items(&model.items, env, &mut lp);
