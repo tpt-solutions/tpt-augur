@@ -22,8 +22,8 @@ in this workspace, the corresponding items remain unchecked.
 - [x] `Cargo.toml` workspace + `Cargo.lock`, pin `tpt-gpu` crates as path/git dependencies
       <!-- verify: Cargo.lock -->
 - [x] Basic CI (build + test on push) <!-- verify: .github/workflows/ci.yml -->
-- [x] License, README, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md (match sibling repo
-      conventions) <!-- verify: LICENSE-APACHE, LICENSE-MIT, README.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md -->
+- [x] License, README, CONTRIBUTING.md (match sibling repo conventions)
+      <!-- verify: LICENSE-APACHE, LICENSE-MIT, README.md, CONTRIBUTING.md -->
 - [x] CI check that this TODO.md's checked-off items correspond to code that actually exists,
       so the checklist can't silently drift from reality <!-- verify: scripts/check_todo.py -->
 
@@ -85,14 +85,17 @@ in this workspace, the corresponding items remain unchecked.
       <!-- verify: compiler/tpt-augur-mlir/src/codegen.rs::emit_tptir -->
 - [x] Integration with `layer7_tptb` toolchain (CLI build/run flow, not a parallel backend)
       <!-- verify: tools/tpt-augur-cli/src/main.rs::cmd_build -->
-- [x] Hardware-agnostic dispatch validated across NVIDIA, AMD, and Apple Silicon via existing
+- [x] Hardware-agnostic dispatch structurally checked for NVIDIA, AMD, and Apple Silicon via existing
       tpt-gpu execution layers — `tpt-augur-tpt` selects a `HardwareTarget`, tags emitted TPTIR
-      with `augur.hardware`, and structurally validates the handoff for all four targets;
-      on-device GPU timing still depends on the `augur` dialect being registered in
-      `../tpt-gpu/layer3_tptc` (CPU path is the one measured in-process today)
-      <!-- verify: integration/tpt-augur-tpt/src/lib.rs::handoff_model -->
-- [x] Benchmark parallel sampling throughput per hardware target
-      <!-- verify: integration/tpt-augur-tpt/src/lib.rs::benchmark_throughput -->
+      with `augur.hardware`, and structurally checks the handoff for all four targets (structural
+      checks only, not a hardware run);
+      NVIDIA is the only accelerator with on-device timing so far, and it goes through the
+      CUDA driver API directly, not tpt-gpu's runtime (its `launch_kernel` is simulated).
+      AMD and Apple Silicon remain unmeasured; general Augur-to-PTX lowering is not done
+      <!-- verify: integration/tpt-augur-tpt/src/lib.rs::handoff_model, integration/tpt-augur-tpt/src/gpu.rs::Gpu -->
+- [x] Benchmark parallel sampling throughput per hardware target (CPU: the Augur engines;
+      NVIDIA: a fixed Normal-target MH kernel, see BENCHMARKS.md)
+      <!-- verify: integration/tpt-augur-tpt/src/lib.rs::benchmark_throughput, integration/tpt-augur-tpt/src/gpu.rs::benchmark_normal_mh -->
 
 ## Phase 5 — Runtime Engine (spec.txt §3 Runtime)
 
@@ -142,10 +145,10 @@ in this workspace, the corresponding items remain unchecked.
 
 ## Phase 8 — TPT Keystone DB Integration (spec.txt §4)
 
-> `tpt-augur-keystone` is not yet listed in the root `Cargo.toml` workspace `members`, so it
-> builds standalone (`cargo build -p tpt-augur-keystone` from `integration/tpt-augur-keystone`) but
-> isn't part of the top-level `cargo build`/CI graph yet — add it once `../tpt-keystone-db`
-> is a dependable sibling checkout in CI.
+> `tpt-augur-keystone` is a workspace member and uses the real `tpt-keystone-sdk` from the
+> sibling checkout `../tpt-keystone-db`. CI checks that sibling out next to this repo, so the crate
+> builds there; a local build needs the sibling present (see "Sibling checkouts" in README.md).
+> The live test was run against a local Keystone node.
 
 - [x] Native query bindings from Augur models into Keystone DB — typed `tpt_sdk::QueryBuilder`
       queries against `augur_feedback`/`augur_memories` tables, abstracted behind
@@ -188,95 +191,151 @@ in this workspace, the corresponding items remain unchecked.
 
 ## Probabilistic Reasoning & Intelligence Backends
 
+> Items left unchecked are still open for these reasons. Axiom's types are used for conversions, but
+> the public results stay Augur's own `Posterior` and `DecisionOutput`, so Axiom is not yet the
+> canonical result type. There is no TPT intelligence/decision primitive to integrate with, and the
+> Jev protocol is not in the repo. Local, remote and external model backends need a real model or
+> service, and none is bundled (their wire adapter is checked above). Benchmarks of decisions on the
+> GPU and on remote hardware, and memory measurements, were not run. Probabilistic-frontend and
+> typed-IR completeness, stable APIs and zero-copy paths have no agreed definition of done yet.
+
 ### Core Architecture
-- [ ] Define a backend-independent probabilistic inference architecture.
-- [ ] Define `InferenceBackend` abstraction.
-- [ ] Define `DecisionBackend` abstraction.
-- [ ] Define backend capability discovery.
-- [ ] Define backend-independent request types.
-- [ ] Define backend-independent response types.
+- [x] Define a backend-independent probabilistic inference architecture. <!-- verify: intelligence/tpt-augur-intel/src/lib.rs, intelligence/tpt-augur-intel/src/backend.rs::InferenceBackend -->
+- [x] Define `InferenceBackend` abstraction. <!-- verify: intelligence/tpt-augur-intel/src/backend.rs::InferenceBackend -->
+- [x] Define `DecisionBackend` abstraction. <!-- verify: intelligence/tpt-augur-intel/src/backend.rs::DecisionBackend -->
+- [x] Define backend capability discovery. <!-- verify: intelligence/tpt-augur-intel/src/types.rs::Capabilities, intelligence/tpt-augur-intel/src/backend.rs::choose -->
+- [x] Define backend-independent request types. <!-- verify: intelligence/tpt-augur-intel/src/types.rs::DecisionRequest, intelligence/tpt-augur-intel/src/types.rs::InferenceRequest -->
+- [x] Define backend-independent response types. <!-- verify: intelligence/tpt-augur-intel/src/types.rs::DecisionOutput, intelligence/tpt-augur-intel/src/types.rs::Posterior -->
 - [ ] Integrate Axiom as the canonical representation of probabilistic results.
-- [ ] Ensure Augur never depends on a specific model provider or AI vendor.
+- [x] Ensure Augur never depends on a specific model provider or AI vendor. <!-- verify: intelligence/tpt-augur-intel/Cargo.toml -->
 
 ### Probabilistic Inference
 - [ ] Complete probabilistic programming frontend.
 - [ ] Complete typed probabilistic IR.
-- [ ] Implement model construction and transformation.
-- [ ] Implement HMC.
-- [ ] Implement MCMC.
-- [ ] Implement variational inference.
-- [ ] Implement particle-based inference.
-- [ ] Implement sampling infrastructure.
-- [ ] Implement Bayesian inference primitives.
-- [ ] Implement posterior prediction.
-- [ ] Implement uncertainty propagation.
-- [ ] Implement model diagnostics and convergence information.
+- [x] Implement model construction and transformation. <!-- verify: intelligence/tpt-augur-intel/src/model.rs::ModelBuilder -->
+- [x] Implement HMC. <!-- verify: runtime/tpt-augur-runtime/src/hmc.rs::run_all -->
+- [x] Implement MCMC. <!-- verify: runtime/tpt-augur-runtime/src/mh.rs::run_all -->
+- [x] Implement variational inference. <!-- verify: runtime/tpt-augur-runtime/src/vi.rs::run_all -->
+- [x] Implement particle-based inference. <!-- verify: runtime/tpt-augur-runtime/src/pf.rs::run_all -->
+- [x] Implement sampling infrastructure. <!-- verify: runtime/tpt-augur-runtime/src/trace.rs::summarize -->
+- [x] Implement Bayesian inference primitives. <!-- verify: intelligence/tpt-augur-intel/src/primitives.rs::normal_normal_update, intelligence/tpt-augur-intel/src/primitives.rs::beta_binomial_update -->
+- [x] Implement posterior prediction. <!-- verify: intelligence/tpt-augur-intel/src/primitives.rs::posterior_predictive_normal -->
+- [x] Implement uncertainty propagation. <!-- verify: intelligence/tpt-augur-intel/src/primitives.rs::multiply_independent -->
+- [x] Implement model diagnostics and convergence information. <!-- verify: runtime/tpt-augur-runtime/src/session.rs::residual_of -->
 
 ### Structured AI Decisions
-- [ ] Implement binary probabilistic decisions.
-- [ ] Implement categorical choices.
-- [ ] Implement ranking and selection.
-- [ ] Implement numerical scoring.
-- [ ] Implement multi-label decisions.
-- [ ] Implement confidence-aware decisions.
-- [ ] Implement abstention and escalation.
-- [ ] Implement decision composition.
-- [ ] Implement hierarchical decision graphs.
-- [ ] Implement deterministic policies over probabilistic outputs.
-- [ ] Support decomposition of complex decisions into smaller typed probabilistic questions.
+- [x] Implement binary probabilistic decisions. <!-- verify: intelligence/tpt-augur-intel/src/native.rs::NativeBackend, intelligence/tpt-augur-intel/src/types.rs::DecisionKind -->
+- [x] Implement categorical choices. <!-- verify: intelligence/tpt-augur-intel/src/native.rs::NativeBackend, intelligence/tpt-augur-intel/src/policy.rs::Policy -->
+- [x] Implement ranking and selection. <!-- verify: intelligence/tpt-augur-intel/src/native.rs::NativeBackend, intelligence/tpt-augur-intel/src/policy.rs::Policy -->
+- [x] Implement numerical scoring. <!-- verify: intelligence/tpt-augur-intel/src/types.rs::DecisionOutput -->
+- [x] Implement multi-label decisions. <!-- verify: intelligence/tpt-augur-intel/src/types.rs::DecisionKind -->
+- [x] Implement confidence-aware decisions. <!-- verify: intelligence/tpt-augur-intel/src/types.rs::DecisionOutput, intelligence/tpt-augur-intel/src/policy.rs::Policy -->
+- [x] Implement abstention and escalation. <!-- verify: intelligence/tpt-augur-intel/src/policy.rs::LowConfidence -->
+- [x] Implement decision composition. <!-- verify: intelligence/tpt-augur-intel/src/primitives.rs::probability_all, intelligence/tpt-augur-intel/src/primitives.rs::probability_any -->
+- [x] Implement hierarchical decision graphs. <!-- verify: intelligence/tpt-augur-intel/src/graph.rs::DecisionGraph -->
+- [x] Implement deterministic policies over probabilistic outputs. <!-- verify: intelligence/tpt-augur-intel/src/policy.rs::Policy -->
+- [x] Support decomposition of complex decisions into smaller typed probabilistic questions. <!-- verify: intelligence/tpt-augur-intel/src/graph.rs::conjunction -->
 
 ### Backend Architecture
-- [ ] Implement reference/mock backend.
-- [ ] Implement native Augur statistical backend.
+- [x] Implement reference/mock backend. <!-- verify: intelligence/tpt-augur-intel/src/reference.rs::ReferenceBackend -->
+- [x] Implement native Augur statistical backend. <!-- verify: intelligence/tpt-augur-intel/src/native.rs::NativeBackend -->
 - [ ] Implement local neural/model inference backend.
 - [ ] Implement remote model backend.
 - [ ] Implement external probabilistic-service backend.
 - [ ] Implement experimental System-One/Jev-compatible backend.
-- [ ] Design adapter architecture for future TPT intelligence engines.
-- [ ] Ensure backends can be selected at runtime.
-- [ ] Allow applications to select backends based on capability, latency, cost, accuracy and availability.
-- [ ] Define fallback and cascading backend strategies.
+- [x] Design adapter architecture for future TPT intelligence engines. <!-- verify: intelligence/tpt-augur-intel/src/wire.rs::WireBackend, intelligence/tpt-augur-intel/src/wire.rs::Transport -->
+- [x] Ensure backends can be selected at runtime. <!-- verify: intelligence/tpt-augur-intel/src/backend.rs::Registry -->
+- [x] Allow applications to select backends based on capability, latency, cost, accuracy and availability. <!-- verify: intelligence/tpt-augur-intel/src/backend.rs::Requirements -->
+- [x] Define fallback and cascading backend strategies. <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::cascade, intelligence/tpt-augur-intel/src/orchestrate.rs::fallback -->
 
 ### Backend Conformance
-- [ ] Create backend conformance test suite.
-- [ ] Verify output type correctness.
-- [ ] Verify probability normalisation.
-- [ ] Verify confidence semantics.
-- [ ] Verify deterministic edge cases.
-- [ ] Verify abstention behaviour.
-- [ ] Verify malformed-output handling.
-- [ ] Verify reproducibility where supported.
-- [ ] Verify backend capability declarations.
-- [ ] Benchmark equivalent decisions across all backends.
+- [x] Create backend conformance test suite. <!-- verify: intelligence/tpt-augur-intel/src/conformance.rs::decision_suite, intelligence/tpt-augur-intel/src/conformance.rs::inference_suite -->
+- [x] Verify output type correctness. <!-- verify: intelligence/tpt-augur-intel/src/conformance.rs::decision_suite -->
+- [x] Verify probability normalisation. <!-- verify: intelligence/tpt-augur-intel/src/conformance.rs::decision_suite -->
+- [x] Verify confidence semantics. <!-- verify: intelligence/tpt-augur-intel/src/conformance.rs::decision_suite -->
+- [x] Verify deterministic edge cases. <!-- verify: intelligence/tpt-augur-intel/src/conformance.rs::decision_suite -->
+- [x] Verify abstention behaviour. <!-- verify: intelligence/tpt-augur-intel/src/conformance.rs::abstention_failures -->
+- [x] Verify malformed-output handling. <!-- verify: intelligence/tpt-augur-intel/src/wire.rs::WireBackend -->
+- [x] Verify reproducibility where supported. <!-- verify: intelligence/tpt-augur-intel/src/conformance.rs::decision_suite -->
+- [x] Verify backend capability declarations. <!-- verify: intelligence/tpt-augur-intel/src/conformance.rs::decision_suite -->
+- [x] Benchmark equivalent decisions across all backends. <!-- verify: intelligence/tpt-augur-intel/src/metrics.rs::agreement -->
 
 ### Intelligence Orchestration
-- [ ] Support combining multiple probabilistic sources.
-- [ ] Support model ensembles.
-- [ ] Support Bayesian combination of independent evidence.
-- [ ] Support confidence-aware backend selection.
-- [ ] Support cheap-model → expensive-model escalation.
-- [ ] Support deterministic verification after probabilistic inference.
-- [ ] Support human-in-the-loop escalation.
-- [ ] Support caching of reusable probabilistic results.
-- [ ] Support batch inference and parallel independent decisions.
-- [ ] Support streaming decisions where appropriate.
+- [x] Support combining multiple probabilistic sources. <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::ensemble -->
+- [x] Support model ensembles. <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::ensemble -->
+- [x] Support Bayesian combination of independent evidence. <!-- verify: intelligence/tpt-augur-intel/src/primitives.rs::bayes_combine -->
+- [x] Support confidence-aware backend selection. <!-- verify: intelligence/tpt-augur-intel/src/backend.rs::Requirements, intelligence/tpt-augur-intel/src/backend.rs::choose -->
+- [x] Support cheap-model → expensive-model escalation. <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::cascade -->
+- [x] Support deterministic verification after probabilistic inference. <!-- verify: intelligence/tpt-augur-intel/src/policy.rs::Verifier -->
+- [x] Support human-in-the-loop escalation. <!-- verify: intelligence/tpt-augur-intel/src/policy.rs::HumanReview, intelligence/tpt-augur-intel/src/orchestrate.rs::ReviewQueue -->
+- [x] Support caching of reusable probabilistic results. <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::CachedBackend -->
+- [x] Support batch inference and parallel independent decisions. <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::decide_batch, intelligence/tpt-augur-intel/src/orchestrate.rs::decide_parallel -->
+- [x] Support streaming decisions where appropriate. <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::stream -->
 
 ### Performance
 - [ ] Design zero-copy data paths where practical.
-- [ ] Support batch decision evaluation.
-- [ ] Support parallel independent inference.
-- [ ] Minimise allocation in inference hot paths.
+- [x] Support batch decision evaluation. <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::decide_batch -->
+- [x] Support parallel independent inference. (decision requests only; inference backends are not yet run in parallel) <!-- verify: intelligence/tpt-augur-intel/src/orchestrate.rs::decide_parallel -->
+- [x] Minimise allocation in inference hot paths. (MH and HMC each make one allocation per iteration, the kept-sample clone; baseline was 8 and 506 respectively; measured in release) <!-- verify: runtime/tpt-augur-runtime/examples/alloc_profile.rs, runtime/tpt-augur-runtime/src/hmc.rs::gradient -->
 - [ ] Benchmark CPU, GPU and remote execution.
 - [ ] Benchmark latency, throughput and memory usage.
-- [ ] Measure calibration as well as raw accuracy.
-- [ ] Establish reproducible performance benchmarks.
+- [x] Measure calibration as well as raw accuracy. <!-- verify: intelligence/tpt-augur-intel/src/metrics.rs::expected_calibration_error, intelligence/tpt-augur-intel/src/metrics.rs::brier_score -->
+- [x] Establish reproducible performance benchmarks. (fixed workloads; timings depend on the machine) <!-- verify: intelligence/tpt-augur-intel/src/metrics.rs::benchmark -->
 
 ### Interoperability
-- [ ] Integrate with Axiom types.
+- [x] Integrate with Axiom types (conversions to Axiom distributions and decisions; rankings are not converted) <!-- verify: intelligence/tpt-augur-intel/src/axiom.rs::posterior, intelligence/tpt-augur-intel/src/axiom.rs::binary_decision -->
 - [ ] Integrate with TPT inference runtimes.
 - [x] Evidence sessions for Thought: observe adds validated evidence, infer re-runs deterministically <!-- verify: runtime/tpt-augur-runtime/src/session.rs::Session -->
 - [x] Residual uncertainty per posterior (sd, 95% width, relative, convergence) <!-- verify: runtime/tpt-augur-runtime/src/session.rs::residual_of -->
 - [ ] Integrate with the future TPT intelligence/decision primitive.
 - [ ] Provide stable Rust APIs.
-- [ ] Provide serialisation/deserialisation for models, requests and results.
-- [ ] Document how applications can add custom backends.
+- [x] Provide serialisation/deserialisation for models, requests and results. (models are stored as Augur source text) <!-- verify: intelligence/tpt-augur-intel/src/types.rs::DecisionRequest -->
+- [x] Document how applications can add custom backends. <!-- verify: docs/backends.md -->
+
+## Review Backlog (2026-12-25)
+
+Found in a whole-repo review. Unchecked items are open. An item is checked only once code exists
+for it and it carries a `verify` marker, like the rest of this file.
+
+### Bugs and correctness
+- [ ] Fix stale environment reuse in `log_joint` (`compiler/tpt-augur-ir/src/lower.rs`). A `let`
+      inside an `if` branch that is not taken keeps its value from the previous call, so results
+      depend on earlier samples. Either scope branch-local lets, or restore `env.clear()` and keep
+      the allocation saving another way.
+- [ ] Make the type checker reject reads of names defined only inside an `if` branch. Today
+      `if mu > 0 { let x = 5 }` followed by `let y = mu + x` passes `augur check`.
+- [ ] Clear the warnings from `cargo check --workspace`: unused `tpt-locus-core` dependency in
+      `tpt-augur-locus`, unused workspace dependencies (`locus-core`, `rand_distr`, `statrs`,
+      `tpt-sdk`), and unused `workspace.package` fields.
+- [ ] Make `scripts/check_todo.py` match definitions (`fn`, `struct`, `enum`, `trait`, `mod`), not
+      any occurrence of the symbol name, so a name in a comment cannot pass.
+- [ ] Remove the empty `augur-frontend/` directory, and decide whether `history/` and
+      `.kilo/kilo.jsonc` should be tracked.
+
+### Missing features
+- [ ] `augur new <name>` scaffolds a project: model file, test, README, and CI workflow.
+- [ ] `augur engines` lists the engines; `augur check --explain` says why an engine was chosen.
+- [ ] `--format json` output for `augur check` and `augur run`, for CI and editor use.
+- [ ] Simulation-based calibration command, to test whether inference recovers known parameters.
+- [ ] Prior-predictive check, run before sampling.
+- [ ] `augur watch`: re-check and re-run on save, with a terminal trace summary.
+- [ ] Plain-English posterior summary (`augur explain`), comparing prior and posterior.
+- [ ] Export models to Stan and PyMC source, for migration and cross-checking.
+- [ ] WASM build of the parser and checker, for a browser playground.
+
+### CI and automation
+- [ ] CI job that runs `augur check examples/*.augur` and the README quickstart, so docs cannot
+      drift from the CLI.
+- [ ] Add a Makefile or justfile for build, test, examples, and the TODO guard.
+- [ ] Run `scripts/check_todo.py` as a pre-commit hook.
+
+### Adoption
+- [ ] Add `docs/cookbook.md`: short recipes (A/B conversion, arrival rates, reliability,
+      hierarchical groups, forecasting), each with its expected output.
+- [ ] Add examples for Poisson, Gamma, Exponential, Uniform, and Bernoulli. Only the Keystone
+      example uses them today.
+- [ ] Add a migration page mapping common PyMC and Stan models to Augur syntax.
+- [ ] Add a template gallery to the README, organised by problem rather than by distribution.
+
+### Usability and innovation
+- [ ] Show the posterior density on hover in the VS Code extension, using the existing LSP.
