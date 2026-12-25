@@ -4,7 +4,7 @@
 //! `cargo test -p tpt-augur-keystone --test live_integration -- --ignored`
 //! against a Keystone node listening on `127.0.0.1:5432` with the
 //! `augur_feedback(model_id, outcome)` and `augur_memories(strategy_id,
-//! similarity)` tables populated.
+//! similarity)` tables populated. Set `AUGUR_KEYSTONE_ADDR` to use another address.
 
 use tpt_augur_keystone::{
     model_from_prior, prior_from_relational_query, prior_from_vector_query, RealKeystone,
@@ -13,7 +13,9 @@ use tpt_augur_keystone::{
 #[tokio::test]
 #[ignore = "requires a running TPT Keystone instance at 127.0.0.1:5432"]
 async fn live_prior_update_end_to_end() {
-    let mut real = RealKeystone::connect("127.0.0.1:5432")
+    // Override with AUGUR_KEYSTONE_ADDR when the node's Postgres-wire listener is not on 5432.
+    let addr = std::env::var("AUGUR_KEYSTONE_ADDR").unwrap_or_else(|_| "127.0.0.1:5432".to_string());
+    let mut real = RealKeystone::connect(&addr)
         .await
         .expect("connect to keystone");
 

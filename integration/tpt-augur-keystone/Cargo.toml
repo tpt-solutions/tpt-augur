@@ -10,7 +10,7 @@ publish = false
 [dependencies]
 tpt-augur-frontend = { workspace = true }
 tpt-augur-ir = { workspace = true }
-tpt-sdk = { workspace = true }
+tpt-sdk = { package = "tpt-keystone-sdk", path = "../../../tpt-keystone-db/tpt-keystone-sdk" }
 thiserror = { workspace = true }
 
 [dev-dependencies]
